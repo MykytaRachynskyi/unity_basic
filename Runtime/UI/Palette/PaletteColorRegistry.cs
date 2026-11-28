@@ -1,5 +1,10 @@
 using System;
 using System.Collections.Generic;
+#if UNITY_6000_4_OR_NEWER
+using ObjectId = UnityEngine.EntityId;
+#else
+using ObjectId = System.Int32;
+#endif
 
 namespace Basic.UI
 {
@@ -7,10 +12,10 @@ namespace Basic.UI
     {
         private readonly struct RegistryKey : IEquatable<RegistryKey>
         {
-            public readonly int PaletteInstanceId;
+            public readonly ObjectId PaletteInstanceId;
             public readonly GUID ColorGuid;
 
-            public RegistryKey(int paletteInstanceId, GUID colorGuid)
+            public RegistryKey(ObjectId paletteInstanceId, GUID colorGuid)
             {
                 PaletteInstanceId = paletteInstanceId;
                 ColorGuid = colorGuid;
@@ -24,6 +29,12 @@ namespace Basic.UI
             public override int GetHashCode() => HashCode.Combine(PaletteInstanceId, ColorGuid);
         }
 
+#if UNITY_6000_4_OR_NEWER
+        private static ObjectId GetId(ColorPalette palette) => palette.GetEntityId();
+#else
+        private static ObjectId GetId(ColorPalette palette) => palette.GetInstanceID();
+#endif
+
         private static readonly Dictionary<RegistryKey, List<BasicImage>> Consumers = new();
         private static readonly Dictionary<BasicImage, RegistryKey> ConsumerKeys = new();
 
@@ -34,7 +45,7 @@ namespace Basic.UI
             if (consumer == null || palette == null || guid == default)
                 return;
 
-            var key = new RegistryKey(palette.GetInstanceID(), guid);
+            var key = new RegistryKey(GetId(palette), guid);
             if (!Consumers.TryGetValue(key, out var list))
             {
                 list = new List<BasicImage>();
@@ -65,7 +76,7 @@ namespace Basic.UI
             if (palette == null || guid == default)
                 return;
 
-            var key = new RegistryKey(palette.GetInstanceID(), guid);
+            var key = new RegistryKey(GetId(palette), guid);
             if (!Consumers.TryGetValue(key, out var list))
                 return;
 
