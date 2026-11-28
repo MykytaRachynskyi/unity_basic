@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Basic.Logger;
 using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -106,7 +107,8 @@ namespace Basic.Singleton
                 var singleton = singletons[i];
                 if (singleton == null)
                 {
-                    Debug.LogWarning(
+                    Log.Bootstrap(
+                        LogLevel.Warning,
                         $"ScriptableSingletonDatabase.allSingletons[{i}] is null and was skipped. "
                             + "The reference may be Editor-only or missing from the player build."
                     );
@@ -230,7 +232,8 @@ namespace Basic.Singleton
                     {
                         if (!LoadFromAssetDatabase(out _instance))
                         {
-                            Debug.LogError(
+                            Log.Bootstrap(
+                                LogLevel.Error,
                                 "Failed to load Scriptable Singleton Database from asset database."
                             );
                         }
@@ -239,7 +242,8 @@ namespace Basic.Singleton
                     {
                         if (!LoadFromAddressables(out _instance))
                         {
-                            Debug.LogError(
+                            Log.Bootstrap(
+                                LogLevel.Error,
                                 $"Failed to load ScriptableSingletonDatabase from Addressables (label: {typeof(ScriptableSingletonDatabase).Name}). "
                                     + "Ensure the asset is addressable, labeled, and Addressables content is built."
                             );
@@ -290,7 +294,8 @@ namespace Basic.Singleton
 
             if (assets.Count > 1)
             {
-                Debug.LogWarning(
+                Log.Bootstrap(
+                    LogLevel.Warning,
                     $"Multiple ScriptableSingletonDatabase assets found with label '{label}'; using '{assets[0].name}'."
                 );
             }

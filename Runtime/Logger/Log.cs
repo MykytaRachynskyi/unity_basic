@@ -11,6 +11,7 @@ namespace Basic
     {
         private static readonly List<ILogSink> Sinks = new();
         private static readonly object SinkLock = new();
+        private static readonly UnityConsoleSink BootstrapSink = new();
         private static LogLevel _minLevel = LogLevel.Verbose;
         private static bool _initialized;
         private static bool _initializing;
@@ -167,6 +168,20 @@ namespace Basic
         }
 
         // ───────────────────────── Internal ─────────────────────────
+
+        [HideInCallstack]
+        internal static void Bootstrap(LogLevel level, string message, [CallerFilePath] string filePath = "")
+        {
+            // The singleton database is needed to load logger settings.
+            var entry = new LogEntry(
+                level,
+                message,
+                ModuleNameResolver.Resolve(filePath),
+                DateTime.Now.ToString("HH:mm:ss.fff"),
+                Time.frameCount
+            );
+            BootstrapSink.Emit(in entry);
+        }
 
         [HideInCallstack]
         private static void Emit(LogLevel level, string message, string module)
